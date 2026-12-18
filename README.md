@@ -76,75 +76,6 @@ mvn spring-boot:run
 
 Open http://localhost:8080.
 
-## Deploy to Vercel with Supabase
-
-This project uses Vercel's Container runtime, which starts the Spring Boot server from [`Dockerfile.vercel`](Dockerfile.vercel). The Vercel project configuration is in [`vercel.json`](vercel.json).
-
-1. Create a Supabase project. In its SQL Editor, run `src/database/postgresql.sql`.
-2. If this is an existing Supabase database, run this once in the Supabase SQL Editor to create the image table. A fresh database gets it from `src/database/postgresql.sql`.
-
-   ```sql
-   CREATE TABLE IF NOT EXISTS product_images (
-       id VARCHAR(36) PRIMARY KEY,
-       content_type VARCHAR(32) NOT NULL CHECK (content_type IN ('image/jpeg', 'image/png')),
-       image_data BYTEA NOT NULL,
-       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-   );
-   ```
-
-3. In Supabase **Connect**, select the shared **Transaction pooler** connection. Vercel can start multiple short-lived app instances, so use transaction mode to avoid consuming a separate database connection for every instance. Use the pooler host and username exactly as shown by Supabase. The transaction pooler uses port `6543`.
-4. In Vercel, import this GitHub repository as a new project. Leave the root directory at the repository root and allow the Container framework to use `Dockerfile.vercel`.
-5. Add these environment variables in the Vercel project settings for Production and Preview as needed:
-
-   ```text
-   SUPABASE_DB_URL=jdbc:postgresql://<transaction-pooler-host>:6543/postgres?sslmode=require&prepareThreshold=0
-   SUPABASE_DB_USER=<username-from-supabase-connect>
-   SUPABASE_DB_PASSWORD=<database-password>
-   JWT_SECRET=<a-random-secret-of-at-least-32-characters>
-   ADMIN_NAME=<initial-admin-name>
-   ADMIN_EMAIL=<initial-admin-email>
-   ADMIN_PASSWORD=<strong-password>
-   SUPER_ADMIN_NAME=<initial-super-admin-name>
-   SUPER_ADMIN_EMAIL=<initial-super-admin-email>
-   SUPER_ADMIN_PASSWORD=<different-strong-password>
-   ```
-
-   Keep database credentials and account passwords in Vercel's environment-variable settings. Do not commit secrets to `.env`, `vercel.json`, or source control. The app reads the database URL, username, and password separately, so use the JDBC URL without credentials in its authority section. `prepareThreshold=0` disables PostgreSQL JDBC prepared statements, which are unsupported by Supabase's shared transaction pooler. Keep the pooler host and username exactly as Supabase displays them. The storefront and API share one origin, so no CORS environment variable is needed.
-
-6. Deploy from Vercel. The app listens on Vercel's assigned `PORT` and stores new uploaded product images in the Supabase PostgreSQL database.
-
-**Existing Supabase database:** Before deploying, run this in the Supabase SQL Editor. It adds the saved shop-card controls and independent home-radar scale and X/Y controls. Hibernate validates these columns when the app starts.
-
-```sql
-ALTER TABLE products ADD COLUMN IF NOT EXISTS image_scale INTEGER NOT NULL DEFAULT 100;
-ALTER TABLE products ADD COLUMN IF NOT EXISTS image_position_x INTEGER NOT NULL DEFAULT 0;
-ALTER TABLE products ADD COLUMN IF NOT EXISTS image_position_y INTEGER NOT NULL DEFAULT 0;
-ALTER TABLE products ADD COLUMN IF NOT EXISTS radar_image_scale INTEGER NOT NULL DEFAULT 100;
-ALTER TABLE products ADD COLUMN IF NOT EXISTS radar_image_position_x INTEGER NOT NULL DEFAULT 0;
-ALTER TABLE products ADD COLUMN IF NOT EXISTS radar_image_position_y INTEGER NOT NULL DEFAULT 0;
-
-DO $$
-BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_product_image_scale') THEN
-        ALTER TABLE products ADD CONSTRAINT chk_product_image_scale CHECK (image_scale BETWEEN 50 AND 200);
-    END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_product_image_position') THEN
-        ALTER TABLE products ADD CONSTRAINT chk_product_image_position
-            CHECK (image_position_x BETWEEN -50 AND 50 AND image_position_y BETWEEN -50 AND 50);
-    END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_product_radar_image_scale') THEN
-        ALTER TABLE products ADD CONSTRAINT chk_product_radar_image_scale
-            CHECK (radar_image_scale BETWEEN 50 AND 200);
-    END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_product_radar_image_position') THEN
-        ALTER TABLE products ADD CONSTRAINT chk_product_radar_image_position
-            CHECK (radar_image_position_x BETWEEN -50 AND 50 AND radar_image_position_y BETWEEN -50 AND 50);
-    END IF;
-END $$;
-```
-
-**Existing uploads:** Older products may still contain `/uploads/...` paths from Vercel's temporary filesystem. Those files are not migrated automatically and may already be gone. Re-upload any missing product photos after deploying the database-backed image change. Images in the ignored local `uploads/` folder are not included in deployments.
-
 ## Database tables and roles
 
 The normalized SQL schemas are in [`src/database/mysql.sql`](src/database/mysql.sql) and [`src/database/postgresql.sql`](src/database/postgresql.sql). See [`src/database/README.md`](src/database/README.md) for import commands, relationships, and checkout rules. They include the ten core assignment tables, the ratings table, and separate `roles` and `inventory` tables.
@@ -161,7 +92,7 @@ Registration creates `USER` accounts. After an `ADMIN` or `SUPER_ADMIN` signs in
 
 - `/` renders the home hero and a scrollable product catalog with add-to-bag controls.
 - `/shop` opens the full product catalog and filters as a separate route.
-- `/about` displays the store story.
+- `/about` displays the Stockroom story and values.
 - `/servlet/status` is the directly implemented Jakarta `HttpServlet` status response.
 ## REST API
 

@@ -33,8 +33,8 @@ public class StorePageController {
     }
 
     @GetMapping("/about")
-    public String about() {
-        return "redirect:/shop";
+    public String about(Model model) {
+        return renderPage(model, "about");
     }
 
     @GetMapping("/favicon.ico")

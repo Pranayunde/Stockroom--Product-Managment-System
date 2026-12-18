@@ -7,12 +7,12 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <script>document.documentElement.dataset.theme=localStorage.getItem('stockroom-theme')==='dark'?'dark':'light';</script>
   <meta name="description" content="Useful objects for your everyday. Thoughtfully made, chosen to last.">
-  <title th:text="${page == 'shop' ? 'Shop — Stockroom' : 'Stockroom — Good finds for your current era'}">Stockroom — Good finds for your current era</title>
+  <title th:text="${page == 'shop' ? 'Shop — Stockroom' : (page == 'about' ? 'About — Stockroom' : 'Stockroom — Good finds for your current era')}">Stockroom — Good finds for your current era</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="/css/store.css?v=product-modal-preview-fix-1" rel="stylesheet">
+  <link href="/css/store.css?v=interface-refresh-1" rel="stylesheet">
 </head>
 <body>
 <div class="announcement"><span>GOOD OBJECTS. BETTER EVERYDAYS.</span><span>FREE SHIPPING ON ORDERS OVER ₹100 <span class="announcement-arrow">↗</span></span></div>
@@ -21,6 +21,7 @@
   <nav id="mainNav" class="main-nav" aria-label="Main navigation">
     <a href="/" th:classappend="${page == 'home'} ? ' is-current'" th:attr="aria-current=${page == 'home'} ? 'page' : null">Home</a>
     <a href="/shop" th:classappend="${page == 'shop'} ? ' is-current'" th:attr="aria-current=${page == 'shop'} ? 'page' : null">The shop</a>
+    <a href="/about" th:classappend="${page == 'about'} ? ' is-current'" th:attr="aria-current=${page == 'about'} ? 'page' : null">About</a>
     <a id="ordersNavLink" class="d-none" href="#adminOrdersView">Orders</a>
   </nav>
   <button id="mobileMenuButton" class="menu-toggle" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Open navigation">
@@ -158,6 +159,28 @@
     <a class="scroll-cue" href="#shop"><span>SCROLL TO SHOP</span><span>↘</span></a>
   </section>
   <div class="ticker" aria-label="Thoughtfully picked, made to last, good energy only" th:classappend="${page != 'shop' and page != 'home'} ? ' d-none'"><div class="ticker-track"><span>GOOD ENERGY ONLY <i>✳</i> THOUGHTFULLY PICKED <i>✳</i> MADE TO BE KEPT <i>✳</i> EVERYDAY, ELEVATED <i>✳</i>&nbsp;</span><span aria-hidden="true">GOOD ENERGY ONLY <i>✳</i> THOUGHTFULLY PICKED <i>✳</i> MADE TO BE KEPT <i>✳</i> EVERYDAY, ELEVATED <i>✳</i>&nbsp;</span></div></div>
+  <section id="aboutPage" class="about-page container-fluid" th:classappend="${page != 'about'} ? ' d-none'" aria-labelledby="aboutHeading">
+    <div class="about-hero">
+      <div class="about-intro">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> A LITTLE ABOUT US <span class="eyebrow-rule"></span> STOCKROOM / 01</div>
+        <h1 id="aboutHeading">Better things.<br><span>Less noise.</span></h1>
+        <p>Stockroom is a home for useful objects with a point of view. We bring together everyday essentials that feel considered, work beautifully, and earn their place in your routine.</p>
+        <a class="button-primary" href="/shop">Explore the edit <span>↘</span></a>
+      </div>
+      <div class="about-art" role="img" aria-label="Good things live here">
+        <span class="about-art-label">THE EVERYDAY, RECONSIDERED</span>
+        <span class="about-art-orbit about-art-orbit-one"></span><span class="about-art-orbit about-art-orbit-two"></span>
+        <strong>GOOD<br>THINGS<br>LIVE HERE<span>.</span></strong>
+        <span class="about-art-mark">S.</span>
+      </div>
+    </div>
+    <div class="about-values">
+      <article><span>01 / THE EDIT</span><h2>Chosen with care.</h2><p>A focused collection makes it easier to find the thing you’ll reach for again and again.</p></article>
+      <article><span>02 / THE EVERYDAY</span><h2>Made to be used.</h2><p>We love objects that do their job well and make ordinary moments feel a little better.</p></article>
+      <article><span>03 / YOUR SPACE</span><h2>Room for your style.</h2><p>Good design should feel personal. Find pieces that fit the way you actually live.</p></article>
+    </div>
+    <div class="about-signoff"><span class="proof-star">✳</span><p>Here’s to keeping the good stuff close.</p><a class="text-link" href="/shop">Find your next favorite <span>↗</span></a></div>
+  </section>
   <section id="shop" class="shop-section container-fluid" th:classappend="${page != 'shop' and page != 'home'} ? ' d-none'">
     <div class="section-heading"><div><div class="eyebrow">01 / THE LINEUP</div><h2>Little things.<br><span>Big upgrade.</span></h2></div></div>
     <div class="category-bar"><div class="category-filters"><button class="category-filter active" data-category="all">Everything <span th:text="${products.size()}">6</span></button><button th:each="category : ${categories}" class="category-filter" th:attr="data-category=${category.name}" th:text="${category.name}">Category</button></div><label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="searchInput" type="search" placeholder="Find your thing..." aria-label="Search products"></label></div>
